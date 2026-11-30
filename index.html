@@ -1584,6 +1584,7 @@
     }
 
     function getMergedHolidayType(date) {
+      if (date === '2027-02-09') return null
       if (typeof state !== 'undefined' && state && state.holidayTypeMap && state.holidayTypeMap[date]) {
         return state.holidayTypeMap[date]
       }
@@ -1926,8 +1927,9 @@
     state.extraLeaveAccruals = state.extraLeaveAccruals || []
     state.weeklyMemos = state.weeklyMemos || []
     state.scheduleConfirmations = state.scheduleConfirmations || []
-    state.clinicClosedDates = state.clinicClosedDates || DEFAULT_CLINIC_CLOSED_DATES
+    state.clinicClosedDates = (state.clinicClosedDates || DEFAULT_CLINIC_CLOSED_DATES).filter((date) => date !== '2027-02-09')
     state.holidayTypeMap = { ...DEFAULT_HOLIDAY_TYPE_MAP, ...(state.holidayTypeMap || {}) }
+    delete state.holidayTypeMap['2027-02-09']
     state.doctorManageMode = false
     state.editingDoctorId = null
     state.activeExtraAccrualDoctorId = state.activeExtraAccrualDoctorId || null
@@ -2160,8 +2162,9 @@
           const supabaseHolidays = holidaysResult.data.map((holiday) => holiday.date).filter(Boolean)
           const supabaseClinicClosedDates = holidaysResult.data
             .filter((holiday) => (
-              CLINIC_CLOSED_FIXED_MONTH_DAYS.includes(String(holiday.date || '').slice(5)) ||
-              isClinicClosedHolidayName(holiday.name)
+              holiday.date !== '2027-02-09' &&
+              (CLINIC_CLOSED_FIXED_MONTH_DAYS.includes(String(holiday.date || '').slice(5)) ||
+              isClinicClosedHolidayName(holiday.name))
             ))
             .map((holiday) => holiday.date)
             .filter(Boolean)
@@ -2176,7 +2179,7 @@
             }
           })
           state.publicHolidays = [...new Set([...(state.publicHolidays || []), ...DEFAULT_PUBLIC_HOLIDAYS, ...supabaseHolidays])]
-          state.clinicClosedDates = [...new Set([...(state.clinicClosedDates || []), ...DEFAULT_CLINIC_CLOSED_DATES, ...supabaseClinicClosedDates])]
+          state.clinicClosedDates = [...new Set([...(state.clinicClosedDates || []), ...DEFAULT_CLINIC_CLOSED_DATES, ...supabaseClinicClosedDates])].filter((date) => date !== '2027-02-09')
           state.holidayTypeMap = {
             ...DEFAULT_HOLIDAY_TYPE_MAP,
             ...(state.holidayTypeMap || {}),
@@ -3436,6 +3439,7 @@
     }
 
     function isClinicClosedDate(date) {
+      if (date === '2027-02-09') return false
       return (
         CLINIC_CLOSED_FIXED_MONTH_DAYS.includes(String(date).slice(5)) ||
         (state.clinicClosedDates || DEFAULT_CLINIC_CLOSED_DATES).includes(date)
@@ -5620,9 +5624,10 @@
         const apiHolidays = holidays.map((holiday) => holiday.date)
         const apiClinicClosedDates = holidays
           .filter((holiday) => (
-            CLINIC_CLOSED_FIXED_MONTH_DAYS.includes(String(holiday.date || '').slice(5)) ||
+            holiday.date !== '2027-02-09' &&
+            (CLINIC_CLOSED_FIXED_MONTH_DAYS.includes(String(holiday.date || '').slice(5)) ||
             isClinicClosedHolidayName(holiday.localName) ||
-            isClinicClosedHolidayName(holiday.name)
+            isClinicClosedHolidayName(holiday.name))
           ))
           .map((holiday) => holiday.date)
 
@@ -5662,7 +5667,7 @@
       )
 
       state.publicHolidays = [...new Set([...(state.publicHolidays || []), ...holidayResults.flatMap((result) => result.holidays)])]
-      state.clinicClosedDates = [...new Set([...(state.clinicClosedDates || []), ...DEFAULT_CLINIC_CLOSED_DATES, ...holidayResults.flatMap((result) => result.clinicClosedDates)])]
+      state.clinicClosedDates = [...new Set([...(state.clinicClosedDates || []), ...DEFAULT_CLINIC_CLOSED_DATES, ...holidayResults.flatMap((result) => result.clinicClosedDates)])].filter((date) => date !== '2027-02-09')
       state.holidayTypeMap = {
         ...DEFAULT_HOLIDAY_TYPE_MAP,
         ...(state.holidayTypeMap || {}),
