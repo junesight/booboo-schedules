@@ -1549,7 +1549,6 @@
       '2027-02-06',
       '2027-02-07',
       '2027-02-08',
-      '2027-02-09',
       '2027-05-05',
       '2027-09-14',
       '2027-09-15',
@@ -1571,7 +1570,7 @@
       '2026-02-16': 'SEOLLAL', '2026-02-17': 'SEOLLAL', '2026-02-18': 'SEOLLAL',
       '2026-09-24': 'CHUSEOK', '2026-09-25': 'CHUSEOK', '2026-09-26': 'CHUSEOK',
       // 2027
-      '2027-02-06': 'SEOLLAL', '2027-02-07': 'SEOLLAL', '2027-02-08': 'SEOLLAL', '2027-02-09': 'SEOLLAL',
+      '2027-02-06': 'SEOLLAL', '2027-02-07': 'SEOLLAL', '2027-02-08': 'SEOLLAL',
       '2027-09-14': 'CHUSEOK', '2027-09-15': 'CHUSEOK', '2027-09-16': 'CHUSEOK',
       // 2028
       '2028-01-26': 'SEOLLAL', '2028-01-27': 'SEOLLAL', '2028-01-28': 'SEOLLAL',
@@ -1641,8 +1640,12 @@
     }
 
     function isClinicClosedHolidayName(name) {
+      const str = String(name || '').toLowerCase()
+      if (str.includes('대체') || str.includes('substitute') || str.includes('alternative')) {
+        return false
+      }
       return CLINIC_CLOSED_HOLIDAY_NAME_PATTERNS.some((pattern) => (
-        String(name || '').toLowerCase().includes(pattern.toLowerCase())
+        str.includes(pattern.toLowerCase())
       ))
     }
 
@@ -2165,9 +2168,10 @@
           const supabaseHolidayTypeMap = {}
           holidaysResult.data.forEach((holiday) => {
             const name = String(holiday.name || '')
-            if (name.includes('추석') || name.toLowerCase().includes('chuseok')) {
+            const isSubstitute = name.includes('대체') || name.toLowerCase().includes('substitute')
+            if (!isSubstitute && (name.includes('추석') || name.toLowerCase().includes('chuseok'))) {
               supabaseHolidayTypeMap[holiday.date] = 'CHUSEOK'
-            } else if (name.includes('설') || name.toLowerCase().includes('seollal') || name.toLowerCase().includes('lunar new year')) {
+            } else if (!isSubstitute && (name.includes('설') || name.toLowerCase().includes('seollal') || name.toLowerCase().includes('lunar new year'))) {
               supabaseHolidayTypeMap[holiday.date] = 'SEOLLAL'
             }
           })
@@ -5626,9 +5630,10 @@
         holidays.forEach((holiday) => {
           const localName = String(holiday.localName || '')
           const name = String(holiday.name || '')
-          if (localName.includes('추석') || name.toLowerCase().includes('chuseok')) {
+          const isSubstitute = localName.includes('대체') || name.toLowerCase().includes('substitute')
+          if (!isSubstitute && (localName.includes('추석') || name.toLowerCase().includes('chuseok'))) {
             apiHolidayTypeMap[holiday.date] = 'CHUSEOK'
-          } else if (localName.includes('설') || name.toLowerCase().includes('seollal') || name.toLowerCase().includes('lunar new year')) {
+          } else if (!isSubstitute && (localName.includes('설') || name.toLowerCase().includes('seollal') || name.toLowerCase().includes('lunar new year'))) {
             apiHolidayTypeMap[holiday.date] = 'SEOLLAL'
           }
         })
